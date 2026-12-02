@@ -21,41 +21,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Assemble public game
         run: |
-          python - <<'PY'
-          from concurrent.futures import ThreadPoolExecutor
-          from pathlib import Path
-          from urllib.request import urlopen
-          from urllib.parse import quote
-          import re
-          base = 'https://warlord-fighters-v34-test.rusty-grass1.chatgpt.site/'
-          root = Path('site')
-          def fetch(path):
-              with urlopen(base + quote(path), timeout=60) as r:
-                  data = r.read()
-              if path != 'index.html' and data.lstrip().lower().startswith((b'<!doctype html', b'<html')):
-                  raise RuntimeError('Missing game asset: ' + path)
-              dest = root / path
-              dest.parent.mkdir(parents=True, exist_ok=True)
-              dest.write_bytes(data)
-              return data
-          sw = fetch('service-worker.js').decode()
-          files = re.findall(r"'\./([^']+)'", sw.split('];', 1)[0])
-          assert len(files) > 75 and 'src/app.js' in files
-          assert all(not p.startswith('/') and '..' not in p and p.split('/')[0] not in ('dev','private','reference-data','server') for p in files)
-          with ThreadPoolExecutor(6) as pool:
-              list(pool.map(fetch, files + ['THIRD_PARTY_LICENSES.txt']))
-          def replace(path, old, new):
-              file = root / path
-              text = file.read_text()
-              assert old in text, path
-              file.write_text(text.replace(old,new))
-          replace('src/online-services.js', "return `${isBundledAndroid() ? SERVICE_ORIGIN : ''}${path}`;", 'return new URL(path, SERVICE_ORIGIN).href;')
-          replace('src/online-services.js', "credentials:isBundledAndroid() ? 'omit' : 'same-origin'", "credentials:'omit'")
-          replace('src/app.js', '(OnlineServices.isAndroid()?OnlineServices.serviceOrigin:location.origin)', 'OnlineServices.serviceOrigin')
-          replace('service-worker.js', "const CACHE_NAME = '", "const CACHE_NAME = self.registration.scope + '")
-          replace('service-worker.js', 'key !== CACHE_NAME', 'key.startsWith(self.registration.scope) && key !== CACHE_NAME')
-          replace('service-worker.js', 'await caches.match(', 'await (await caches.open(CACHE_NAME)).match(')
-          PY
+          mkdir site
+          for archive in game.zip art.zip audio-a.zip audio-b.zip; do unzip -q "$archive" -d site; done
+          test -s site/index.html && test -s site/src/app.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
