@@ -39,7 +39,7 @@ jobs:
           def digest(data):
               return hashlib.sha256(data).hexdigest()
           query = '?sync=' + str(time.time_ns())
-          raw = fetch(origin + 'pages-release/manifest.json' + query)
+          raw = fetch(origin + 'pages-release/manifest.json')
           manifest = json.loads(raw)
           marker = dict(version=manifest['version'], manifest_sha256=digest(raw))
           try:
@@ -71,7 +71,7 @@ jobs:
                           save(name, data)
                           del entries[name]
           def download(e):
-              data = fetch(origin + quote(e['source']) + '?sha=' + e['sha256'])
+              data = fetch(origin + quote(e['source']))
               if digest(data) != e['sha256']: raise ValueError('Hash mismatch: ' + e['path'])
               save(e['path'], data)
           with ThreadPoolExecutor(max_workers=6) as pool:
