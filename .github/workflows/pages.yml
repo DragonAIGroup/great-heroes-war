@@ -2,31 +2,96 @@ name: Publish Great Heroes War
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
-  publish:
+  assemble:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify current public release
+        id: sync
+        shell: python
+        run: |
+          import hashlib, json, os, time, zipfile
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import urlopen
+          origin = 'https://warlord-fighters-v34-test.rusty-grass1.chatgpt.site/'
+          pages = 'https://dragonaigroup.github.io/great-heroes-war/'
+          def fetch(url):
+              for attempt in range(4):
+                  try:
+                      with urlopen(url, timeout=90) as response:
+                          return response.read()
+                  except OSError:
+                      if attempt == 3: raise
+                      time.sleep(2 ** attempt)
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          query = '?sync=' + str(time.time_ns())
+          raw = fetch(origin + 'pages-release/manifest.json' + query)
+          manifest = json.loads(raw)
+          marker = dict(version=manifest['version'], manifest_sha256=digest(raw))
+          try:
+              with urlopen(pages + 'pages-release.json' + query, timeout=30) as response:
+                  current = json.load(response)
+          except (OSError, ValueError):
+              current = None
+          changed = current != marker or os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('changed=' + str(changed).lower(), file=output)
+          if not changed: raise SystemExit(0)
+          entries = {e['path']: e for e in manifest['files']}
+          assert {'index.html','service-worker.js','src/app.js'} <= entries.keys()
+          assert len(entries) == len(manifest['files'])
+          for e in entries.values():
+              for p in (e['path'],e['source']):
+                  assert all(s and not s.startswith('.') for s in p.split('/'))
+          site = Path('site')
+          site.mkdir()
+          def save(name, data):
+              target = site / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+          for archive in Path('.').glob('*.zip'):
+              with zipfile.ZipFile(archive) as z:
+                  for name in entries.keys() & set(z.namelist()):
+                      data = z.read(name)
+                      if digest(data) == entries[name]['sha256']:
+                          save(name, data)
+                          del entries[name]
+          def download(e):
+              data = fetch(origin + quote(e['source']) + '?sha=' + e['sha256'])
+              if digest(data) != e['sha256']: raise ValueError('Hash mismatch: ' + e['path'])
+              save(e['path'], data)
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              list(pool.map(download, entries.values()))
+          (site / 'pages-release.json').write_text(json.dumps(marker))
+          print('Verified release', marker['version'])
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.sync.outputs.changed == 'true'
+        with:
+          path: site
+  publish:
+    needs: assemble
+    if: needs.assemble.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Assemble public game
-        run: |
-          mkdir site
-          for archive in game.zip art.zip audio-a.zip audio-b.zip; do unzip -q "$archive" -d site; done
-          test -s site/index.html && test -s site/src/app.js
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - name: Publish game
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
