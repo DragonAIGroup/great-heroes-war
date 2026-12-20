@@ -42,13 +42,13 @@ jobs:
           raw = fetch(origin + 'pages-release/manifest.json')
           manifest = json.loads(raw)
           marker = dict(version=manifest['version'], manifest_sha256=digest(raw))
-          # The upstream v158 bundle predates the new bow action. Apply it
+          # The upstream v158 bundle predates both new ranged actions. Apply them
           # only to that verified release. New upstream builds sync as usual.
           bow = (marker['version'] == '158' and marker['manifest_sha256'] ==
                  '2b00ee1cc756bec5a1547833dbca5164a2393544731d4f7d58cefaa888389637')
           if bow:
-              patch = b''.join(p.read_bytes() for p in sorted(Path('bow').glob('*')) if p.is_file())
-              marker.update(version='159', source_version='158', bow_sha256=digest(patch))
+              patch = b''.join(p.read_bytes() for folder in ('bow','matchlock') for p in sorted(Path(folder).glob('*')) if p.is_file())
+              marker.update(version='160', source_version='158', ranged_sha256=digest(patch))
           try:
               with urlopen(pages + 'pages-release.json' + query, timeout=30) as response:
                   current = json.load(response)
@@ -85,8 +85,10 @@ jobs:
               list(pool.map(download, entries.values()))
           if bow:
               import subprocess
-              subprocess.run(['python', 'bow/build.py', 'site', '--zip'], check=True)
+              subprocess.run(['python', 'bow/build.py', 'site'], check=True)
               subprocess.run(['node', 'bow/check.mjs', 'site'], check=True)
+              subprocess.run(['python', 'matchlock/build.py', 'site', '--zip'], check=True)
+              subprocess.run(['node', 'matchlock/check.mjs', 'site'], check=True)
           (site / 'pages-release.json').write_text(json.dumps(marker))
           print('Verified release', marker['version'])
       - uses: actions/upload-pages-artifact@v3
