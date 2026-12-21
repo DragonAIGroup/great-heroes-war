@@ -66,7 +66,7 @@ def build(root,make_zip=False):
     subprocess.run(['node','--input-type=module','--check'],input=(root/'service-worker.js').read_bytes(),check=True)
     # Load the real ES module graph, verifying the entire roster and data patches.
     test=(HERE/'verify.mjs').read_text(encoding='utf8')
-    subprocess.run(['node','--experimental-default-type=module','--input-type=module','-',paths['data'].resolve().as_uri()],
+    subprocess.run(['node','--input-type=module','-',paths['data'].resolve().as_uri()],
         input=test.encode(),check=True)
     if make_zip:
         with zipfile.ZipFile(root/WEB,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
