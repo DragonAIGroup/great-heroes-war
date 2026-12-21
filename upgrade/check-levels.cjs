@@ -15,8 +15,8 @@ for(let level=1;level<100;level++){
   const gold=state.credits;
   const reward=game.awardBattleXp(winner,battle);
   assert.equal(reward.level,level+1);
-  assert.equal(reward.amount,level===99?1:190);
-  assert.equal(reward.xp,level===99?0:189);
+  assert.equal(reward.amount,190);
+  assert.equal(reward.xp,189);
   assert.equal(reward.gold,5*need);
   assert.equal(state.credits,gold+reward.gold);
   state.playerProfile.xp=0;
@@ -26,18 +26,26 @@ assert.equal(game.levelGold(100),0);
 assert.equal(game.rankedAllowed(),true);
 assert.equal(game.nextLevelText(100),'MAX LEVEL');
 const earned=state.credits;
-for(let i=0;i<100;i++) assert.equal(game.awardBattleXp(winner,battle),null);
-assert.equal(game.addPlayerXp(90000).amount,0);
+for(let i=0;i<100;i++) assert.equal(game.awardBattleXp(winner,battle).amount,190);
+assert.equal(game.playerXp(),19000);
+assert.equal(game.addPlayerXp(90000).xp,109000);
 assert.equal(state.credits,earned);
-for(const legacy of [{level:101,xp:8},{level:9999,xp:130},{wins:1234,losses:5,xp:100}]){
+for(const [legacy,expected] of [[{level:101,xp:8},5258],[{level:102,xp:130},10680],[{wins:1234,losses:5,xp:100},100]]){
   game.initializePlayerProgress(legacy);
   assert.equal(legacy.level,100);
-  assert.equal(legacy.xp,0);
+  assert.equal(legacy.xp,expected);
+  game.initializePlayerProgress(legacy);
+  assert.equal(legacy.xp,expected);
 }
 state.playerProfile={level:98,xp:0};
 const jump=game.addPlayerXp(15000);
 assert.equal(jump.gold,5*(5150+5200));
-assert.equal(jump.amount,10350);
+assert.equal(jump.amount,15000);
 assert.equal(jump.level,100);
-assert.equal(jump.xp,0);
-console.log('Verified 99 promotions, final Gold, XP overflow, legacy profiles and capped wins.');
+assert.equal(jump.xp,4650);
+state.playerProfile.xp='999999999999999999999';
+assert.equal(game.addPlayerXp(2).xp,'1000000000000000000001');
+assert.ok(JSON.stringify(state).includes('"1000000000000000000001"'));
+assert.ok(game.matchXpSummary({level:100,maxLevelXp:0},{level:100,maxLevelXp:19}).includes('Opponent · LV. 100 · 19 XP'));
+assert.equal(game.matchXpSummary(null,{level:100,maxLevelXp:'<bad>'}),'');
+console.log('Verified 99 promotions, final Gold, unlimited win XP, legacy profiles and match comparisons.');

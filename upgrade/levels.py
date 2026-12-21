@@ -54,8 +54,8 @@ def patch(parts):
         replace('Math.max(1,'+gap+'Math.floor((Number(profile.wins || 0) + Number(profile.losses || 0)) / 5) + 1)','playerLevel(profile)',count)
     replace('Math.max(1, Math.floor((wins + losses) / 5) + 1)','playerLevel(profile)')
     replace('  const progress = Math.min(100, ((Number(profile.wins || 0) + Number(profile.losses || 0)) % 5) * 20);',"""  const xp=playerXp(profile), needed=levelXpRequired(level), progress=needed?100*xp/needed:100;
-  $('#home-xp-text').textContent=(needed?xp.toLocaleString()+' / '+needed.toLocaleString()+' XP · ':'')+nextLevelText(level);""")
-    replace('<dt>Account #</dt>',"""${level>=MAX_PLAYER_LEVEL ? '<dt>XP</dt><dd>MAX LEVEL</dd>' :
+  $('#home-xp-text').textContent=formatXp(xp)+(needed?' / '+needed.toLocaleString():'')+' XP · '+nextLevelText(level);""")
+    replace('<dt>Account #</dt>',"""${level>=MAX_PLAYER_LEVEL ? `<dt>XP since LV. 100</dt><dd>${formatXp(playerXp(profile))} XP · MAX LEVEL</dd>` :
       `<dt>XP</dt><dd>${playerXp(profile).toLocaleString()} / ${levelXpRequired(level).toLocaleString()}</dd><dt>Next reward</dt><dd>${nextLevelText(level)}</dd>`}<dt>Account #</dt>""")
     after('function renderDeveloperOptions() {\n  if (!isDeveloperAccount()) return;', '  renderLevelEditor();')
 
@@ -67,6 +67,8 @@ def patch(parts):
     replace('result:guestResultName, finalHit:hostResult.finalHit,','result:guestResultName, finalHit:hostResult.finalHit, xpTally:message.guestXp,')
     after('function showResults(result) {',"""  if (!state.battle || state.battle.xpSettled) return;
   state.battle.xpSettled=true;
+  result.matchProgress=isWirelessMode()?[state.wireless.localReady,state.wireless.remoteReady].map(
+    p=>p&&({level:p.level,maxLevelXp:p.maxLevelXp})):null;
   result.xpReceipt=awardBattleXp(result,state.battle);""")
     after('function renderBattleResultScreen(result,reward,rewardGroup,storyResult,eventResult){','  renderBattleXp(result);')
 
@@ -81,8 +83,15 @@ def patch(parts):
     after('function validateWirelessReadyPayload(payload) {',"""  if (battleRewardGroupForMode(state.selectedMode)==='ranked' && (!rankedAllowed() || !Number.isSafeInteger(payload?.level) || payload.level<RANKED_LEVEL)) {
     return {valid:false,reason:'Both players must be signed in and reach LV. '+RANKED_LEVEL+' for Ranked Battle.'};
   }""")
-    replace('    rank:rankForElo(state.playerProfile.elo)','    level:isGuestAccount()?0:playerLevel(),\n    rank:rankForElo(state.playerProfile.elo)')
-    replace('        rank:String(message.payload.rank || rankForElo(message.payload.elo))','        level:message.payload.level,\n        rank:String(message.payload.rank || rankForElo(message.payload.elo))')
+    replace('    rank:rankForElo(state.playerProfile.elo)',"""    level:isGuestAccount()?0:playerLevel(),
+    ...(playerLevel()===MAX_PLAYER_LEVEL?{maxLevelXp:playerXp()}:{}),
+    rank:rankForElo(state.playerProfile.elo)""")
+    replace('        rank:String(message.payload.rank || rankForElo(message.payload.elo))',"""        level:message.payload.level,
+        maxLevelXp:validXp(message.payload.maxLevelXp)?storedXp(message.payload.maxLevelXp):undefined,
+        rank:String(message.payload.rank || rankForElo(message.payload.elo))""")
+    replace("  $('#placement-mode-label').textContent = 'Wireless Battle';","""  $('#placement-mode-label').textContent=state.selectedMode?.name||'Local Battle';
+  $('#placement-mode-label').insertAdjacentHTML('beforeend',
+    matchXpSummary(state.wireless.localReady,state.wireless.remoteReady));""")
     parts['app']=src
 
     src=parts['html']
