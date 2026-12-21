@@ -1,0 +1,21 @@
+<section class="fm-council" id="fm-council">
+  <div class="fm-header">
+    <select id="fm-loadout" aria-label="Choose a saved deck"></select>
+    <div class="fm-counts" id="fm-counts" aria-live="polite"></div>
+    <button type="button" class="ghost" id="fm-reset">Reset</button>
+    <button type="button" class="ghost" id="prebattle-edit-deck">Edit Deck</button>
+  </div>
+  <div class="fm-support" id="fm-selection"></div>
+  <div class="fm-grid">
+    <section class="fm-pool panel">
+      <div class="fm-heading"><h3>Choose generals</h3><span id="fm-count"></span></div>
+      <div class="fm-query"><input type="search" id="fm-search" autocomplete="off" aria-label="Search generals" placeholder="Name, card number, troop or ability"><button type="button" class="ghost" id="fm-selected" aria-pressed="false">Selected</button></div>
+      <div class="cq-deck-list" id="fm-options" aria-label="Available generals"></div>
+      <div class="fm-nav"><button type="button" class="ghost" id="fm-previous">Previous</button><small id="fm-page"></small><button type="button" class="ghost" id="fm-next">Next</button></div>
+    </section>
+    <section class="panel fm-inspector">
+      <div class="fm-heading"><h3>Selected generals</h3><span id="fm-team-mode"></span></div>
+      <div class="cq-general-windows" id="prebattle-deck" aria-label="Selected generals"></div>
+    </section>
+  </div>
+</section>

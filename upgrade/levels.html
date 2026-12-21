@@ -1,0 +1,15 @@
+<section id="developer-progression" class="panel">
+  <h3>Player LV &amp; XP</h3>
+  <div class="developer-level-controls">
+    <label class="economy-field"><span>Player LV</span>
+      <input id="developer-player-level" type="number" inputmode="numeric" required min="1" max="9999" step="1">
+    </label>
+    <label class="developer-xp-field">
+      <output id="developer-xp-output" for="developer-player-xp"></output>
+      <input id="developer-player-xp" type="range" min="0" max="300" value="0" step="1" aria-label="Player XP">
+    </label>
+    <button type="button" id="developer-apply-level" class="primary-button">Apply LV &amp; XP</button>
+  </div>
+  <p><strong id="developer-next-level"></strong> · Fill the gauge and apply to earn the level reward. Skipped levels grant no Gold.</p>
+  <div id="developer-level-status" role="status" aria-live="polite"></div>
+</section>

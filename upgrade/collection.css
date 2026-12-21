@@ -1,0 +1,151 @@
+/* Reversible selected card. Never crop or mirror the printed faces. */
+body #app button.general-flip {
+  width:min(100%,var(--general-flip-width,190px));max-width:100%;min-width:0;min-height:0;
+  position:relative;display:inline-grid;grid-template-columns:minmax(0,1fr);justify-items:center;
+  gap:5px;padding:0;margin:0;cursor:pointer;touch-action:manipulation;
+  appearance:none;background:transparent;border:0;box-shadow:none;color:var(--brass,#e4c681);line-height:1.3;
+}
+.general-flip-frame{display:block;position:relative;width:100%;aspect-ratio:540/860;filter:drop-shadow(0 4px 4px #0006)}
+body #app .general-flip-frame>img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-height:none;max-width:none;object-fit:contain;pointer-events:none}
+button.general-flip[aria-pressed="false"] img.general-flip-back,button.general-flip[aria-pressed="true"] img.general-flip-front{visibility:hidden}
+.general-flip-hint{display:inline-flex;gap:4px;justify-content:center;align-items:center;font-size:.76rem;font-weight:700;letter-spacing:.015em;white-space:normal}
+.general-flip-hint svg,.roster-sort-control svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.general-flip:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.general-flip:hover .general-flip-hint{color:#fff5d7}
+#app .roster-sort-control,#app #library-filter-button{
+  display:inline-flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:4px;min-height:36px;
+  max-width:100%;font-size:.86rem;line-height:1.25;padding:6px 11px;white-space:normal;letter-spacing:0;
+  color:#f4d49d;border:1px solid #bda66b88;background:#0b171a57;border-radius:4px
+}
+#app .roster-sort-control:hover,#app #library-filter-button:hover{background:#e5c67f1f}
+.roster-sort-control small{color:#f5e9cd;font-size:.75rem}
+body #screen-deck .roster-list-panel .panel-title-row,body #screen-collection .panel-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:10px 12px;margin:0}
+body #screen-deck .roster-list-panel .panel-title-row h3,body #screen-collection .panel-title-row h3{margin:0}
+body #screen-deck .roster-list-panel .panel-title-row #deck-result-count{order:3;flex:1 1 100%;font-size:.78rem}
+body #screen-deck .roster-list-panel .panel-title-row .roster-sort-control{margin-left:auto}
+#deck-card-pool .roster-general-row{flex-shrink:0}
+#deck-card-pool .roster-row-main,#deck-card-pool .roster-row-meta{gap:3px}
+#deck-card-pool .registered .roster-row-main::after{margin:0}
+#deck-card-pool .roster-row-main small,#deck-card-pool .roster-row-meta small{font-size:.7rem}
+#app #screen-deck .roster-loadout-nav{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 38px}
+#screen-deck .roster-loadout-nav #deck-slot-number,#screen-deck .roster-loadout-nav #save-deck{grid-column:span 2}
+#screen-deck .roster-loadout-summary #deck-summary{display:flex}
+body #screen-deck .roster-list-panel .pager,body #screen-collection .roster-list-panel .pager{gap:5px;margin:0;padding:7px;flex-wrap:wrap}
+body #screen-deck .roster-list-panel .pager span,body #screen-collection .roster-list-panel .pager span{min-width:0;font-size:.8rem}
+body #screen-deck .roster-list-panel .pager button,body #screen-collection .roster-list-panel .pager button{min-width:0;min-height:32px;font-size:.8rem;padding:6px 9px}
+dialog.roster-order-dialog{
+  width:min(94vw,450px);max-width:94vw;max-height:92dvh;overflow:auto;
+  border:1px solid var(--brass);padding:clamp(12px,3vw,22px);color:#f9eed8;
+  background:linear-gradient(144deg,var(--menu-surface,#174437),var(--menu-deep,#101e20));box-shadow:0 10px 60px #0009
+}
+dialog.roster-order-dialog::backdrop{background:#050d10b8}
+dialog.roster-order-dialog h3{font-size:1.3rem;color:var(--brass);margin:0 0 15px}
+.roster-order-options,.roster-order-direction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.roster-order-options label,.roster-order-direction label{display:flex;gap:7px;align-items:center;font-size:clamp(.8rem,3.5vw,.94rem);min-height:41px;padding:6px;border:1px solid #aaaf9447;cursor:pointer}
+.roster-order-options label:has(:checked),.roster-order-direction label:has(:checked){background:#deb44e18;border-color:var(--brass)}
+.roster-order-dialog input[type=radio],#collection-grid input[type=radio]{appearance:auto;width:16px;min-width:16px;height:16px;min-height:16px;margin:0;accent-color:var(--brass);cursor:pointer}
+.roster-order-direction{border-top:1px solid #cfbc8738;margin-top:13px;padding-top:13px}
+.roster-order-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:15px}
+.roster-order-actions button{flex:1;min-height:42px}
+#library-filter-dialog .roster-filter-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none;gap:7px;padding:0;border:none;background:none;box-shadow:none}
+#library-filter-dialog .multi-filter{display:block;width:100%;min-width:0;grid-area:auto}
+#library-filter-dialog .multi-filter summary{padding:8px 12px;min-height:40px;white-space:normal;cursor:pointer;font-size:.85rem}
+#library-filter-dialog .multi-filter-menu{position:relative;inset:auto;max-height:36dvh;overflow:auto;width:100%;min-width:0}
+#library-filter-dialog .library-account{margin-top:12px}
+#library-filter-dialog .library-account summary{cursor:pointer;color:#dcc491}
+#library-filter-dialog #library-player-summary{display:grid;gap:7px;margin-top:7px;padding:10px}
+#screen-collection>.section-heading{margin-bottom:8px;padding-block:6px}
+#screen-collection>.section-heading .eyebrow{display:none}
+#screen-collection>.section-heading h2{font-size:clamp(1.3rem,2vw,1.75rem);margin:0}
+#app #screen-collection>.collection-summary{display:none}
+#app #screen-collection .library-tabs{margin-bottom:9px;gap:5px;padding:5px;display:flex;flex-wrap:nowrap}
+#app #screen-collection .library-tab{border-radius:3px;min-height:36px;flex:1;padding:7px 5px;font-size:clamp(.74rem,2.9vw,.94rem)}
+#app #library-commanders .library-workspace{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  align-items:stretch;min-width:0;min-height:0;height:clamp(440px,calc(100dvh - 225px),920px);gap:10px 12px
+}
+#app #library-commanders .library-toolbar{grid-area:1/1;display:flex;align-items:stretch;gap:7px;min-width:0}
+#app #library-commanders .roster-search-row{display:flex;flex:1;gap:7px;min-width:0}
+#app #library-commanders .roster-search-row input{flex:1;min-height:36px;width:0;min-width:0;font-size:.9rem;padding:8px}
+#app #library-commanders .roster-search-row button{min-height:36px;min-width:0;padding:6px 12px;font-size:.86rem}
+#app #library-commanders .roster-list-panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-area:2/1;min-height:0;max-height:none;padding:0}
+#app #library-commanders .library-list-head h3{font-size:1rem}
+#app #library-commanders #collection-result-count{display:block;margin-right:auto;font-size:.8rem}
+#app #library-commanders #collection-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));
+  align-content:start;align-items:stretch;grid-auto-rows:minmax(88px,auto);
+  gap:0;margin:0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain
+}
+#app #library-commanders #collection-grid .library-general-option {
+  display:flex;align-items:center;gap:10px;padding:10px;min-height:0;cursor:pointer;
+  font-size:.91rem;border:1px solid #594a36;min-width:0;line-height:1.3;text-align:left;
+  background:#0001;color:#f2e7ce;overflow-wrap:anywhere
+}
+#app #collection-grid .library-general-option span{min-width:0}
+#app #collection-grid .library-general-option small{display:block;color:var(--muted,#c9c1b1);font-size:.76rem;margin-top:3px}
+#app #collection-grid .library-general-option small+small{color:#d4bb8e}
+#app #library-commanders #collection-grid .library-general-option:is(:hover,:focus-within){background:#ffd8830f}
+#app #library-commanders #collection-grid .library-general-option.selected{background:linear-gradient(95deg,#d69e4229,#d69e4214);border-color:var(--brass);box-shadow:inset 3px 0 var(--brass)}
+#app #collection-grid .library-general-option input{border-radius:2px;accent-color:var(--brass);flex-shrink:0}
+#app #collection-grid .library-general-option .printed-thumb{width:36px;height:57.3px;flex:0 0 36px;object-fit:contain}
+#app #library-commanders #collection-general-detail{
+  grid-area:1/2/3/3;min-width:0;min-height:0;height:100%;max-height:none;overflow:auto;
+  padding:clamp(12px,1.3vw,20px);overscroll-behavior:contain;scrollbar-gutter:stable
+}
+#collection-general-detail .library-window{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(11px,1.4vw,22px);align-items:center;padding:0 0 12px}
+#collection-general-detail .library-window .printed-detail{margin:0}
+#collection-general-detail .library-card-column{display:grid;gap:6px;justify-items:center;min-width:0}
+#collection-general-detail .library-card-column>*{width:100%}
+#collection-general-detail .library-card-column>button{min-height:30px;font-size:.8rem;padding:5px}
+#collection-general-detail .library-general-data h3{font-size:clamp(1.12rem,2.1vw,1.77rem);line-height:1.2;margin:.4em 0}
+#collection-general-detail .library-general-data p{color:var(--muted);margin:0;font-size:.86rem;line-height:1.5}
+#collection-general-detail .library-serial{font-weight:700;font-size:.8rem;letter-spacing:.035em;color:var(--brass)}
+#collection-general-detail .library-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0;gap:7px}
+.library-values div{border-bottom:1px solid #cab7926e;padding:4px 0}
+.library-values dt{color:var(--muted);font-size:.74rem}
+.library-values dd{font:700 1.15rem/1.4 serif;margin:0;color:#f4e1b2}
+.library-owned{color:#d9c496;font-size:.82rem}
+#app #collection-general-detail section h4{color:var(--brass);font-size:1.04rem}
+#app #collection-general-detail section p{font-size:clamp(.92rem,1vw,1.03rem);line-height:1.6;overflow-wrap:anywhere}
+#app #collection-general-detail section p+p{margin-top:.85em}
+#app #collection-general-detail .library-biography details{font-size:.82rem;margin-top:12px;color:var(--brass)}
+.library-biography summary{cursor:pointer}
+.library-biography a{display:block;color:#dcd8bd;overflow-wrap:anywhere;text-decoration:underline;margin-top:6px}
+@media(max-width:1070px){
+  #app #library-commanders .library-workspace{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:8px}
+  #collection-general-detail .library-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:7px 0}
+  #app #library-commanders .library-list-head h3{display:none}
+  #app #library-commanders .roster-search-row button{display:none}
+}
+@media(max-width:700px) and (orientation:portrait),(max-width:490px){
+  #app #library-commanders .library-workspace{display:grid;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:7px}
+  #app #library-commanders .roster-list-panel{height:clamp(222px,31dvh,348px)}
+  #app #library-commanders #collection-general-detail{grid-area:3/1;max-height:none;height:auto;overflow:visible;scrollbar-gutter:auto}
+  #app #library-commanders .library-list-head{padding:5px 8px;gap:4px}
+  #app #library-commanders #collection-grid{grid-auto-rows:minmax(74px,auto)}
+  #app #library-commanders #collection-grid .library-general-option{padding:6px 9px;font-size:.86rem}
+  #app #library-commanders .roster-list-panel .pager{padding:4px}
+  #app #library-commanders .library-general-option small{font-size:.74rem}
+  #app #library-commanders .library-general-option .printed-thumb{width:32px;height:51px;flex:0 0 32px}
+  #app #library-commanders #collection-general-detail::before{display:none}
+}
+@media(max-width:720px) and (orientation:portrait){
+  #deck-card-pool .roster-row-meta{flex-flow:row wrap;align-items:center;gap:5px}
+}
+@media(orientation:landscape) and (max-height:610px){
+  #app #screen-collection>.section-heading{display:none}
+  #app #library-commanders .library-workspace{height:max(278px,calc(100dvh - 120px));gap:6px}
+  #app #library-commanders .library-list-head{padding:4px 6px;gap:3px}
+  #app #library-commanders .roster-list-panel .pager{padding:4px}
+  #app #library-commanders #collection-grid{grid-auto-rows:minmax(72px,auto)}
+  #app #library-commanders #collection-grid .library-general-option{padding:6px 8px;gap:7px}
+  #collection-general-detail .library-window{--general-flip-width:min(155px,37dvh)}
+  #app #library-commanders .roster-search-row button{display:none}
+}
+@media(max-width:620px){
+  #app #library-commanders .library-list-head{gap:4px;padding:4px}
+  #app #library-commanders .roster-list-panel .pager button{font-size:.74rem;padding:5px}
+  #app #library-commanders .roster-sort-control{font-size:.78rem;padding:5px}
+}
+@media(max-width:359px){#collection-general-detail .library-general-data h3{font-size:1rem}.roster-order-options{grid-template-columns:1fr}}
+
