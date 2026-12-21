@@ -53,9 +53,10 @@ def patch(parts):
     for gap,count in [(' ',1),('',2)]:
         replace('Math.max(1,'+gap+'Math.floor((Number(profile.wins || 0) + Number(profile.losses || 0)) / 5) + 1)','playerLevel(profile)',count)
     replace('Math.max(1, Math.floor((wins + losses) / 5) + 1)','playerLevel(profile)')
-    replace('  const progress = Math.min(100, ((Number(profile.wins || 0) + Number(profile.losses || 0)) % 5) * 20);',"""  const xp=playerXp(profile), needed=levelXpRequired(level), progress=100*xp/needed;
-  $('#home-xp-text').textContent=xp.toLocaleString()+' / '+needed.toLocaleString()+' XP · '+nextLevelText(level);""")
-    replace('<dt>Account #</dt>','<dt>XP</dt><dd>$'+'{playerXp(profile).toLocaleString()} / $'+'{levelXpRequired(level).toLocaleString()}</dd><dt>Next reward</dt><dd>$'+'{nextLevelText(level)}</dd><dt>Account #</dt>')
+    replace('  const progress = Math.min(100, ((Number(profile.wins || 0) + Number(profile.losses || 0)) % 5) * 20);',"""  const xp=playerXp(profile), needed=levelXpRequired(level), progress=needed?100*xp/needed:100;
+  $('#home-xp-text').textContent=(needed?xp.toLocaleString()+' / '+needed.toLocaleString()+' XP · ':'')+nextLevelText(level);""")
+    replace('<dt>Account #</dt>',"""${level>=MAX_PLAYER_LEVEL ? '<dt>XP</dt><dd>MAX LEVEL</dd>' :
+      `<dt>XP</dt><dd>${playerXp(profile).toLocaleString()} / ${levelXpRequired(level).toLocaleString()}</dd><dt>Next reward</dt><dd>${nextLevelText(level)}</dd>`}<dt>Account #</dt>""")
     after('function renderDeveloperOptions() {\n  if (!isDeveloperAccount()) return;', '  renderLevelEditor();')
 
     # Preserve the wallet and progression on late multiplayer responses. Only

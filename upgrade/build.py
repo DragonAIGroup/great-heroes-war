@@ -1,10 +1,12 @@
-"""Apply Great Heroes War v163 to the verified v162 web or embedded release."""
+"""Apply Great Heroes War upgrades to the verified v162 web or embedded release."""
 import argparse, hashlib, json, re, subprocess, zipfile
 from pathlib import Path
 import oda, levels, collection, formation
 
 HERE = Path(__file__).resolve().parent
-WEB = 'Great_Heroes_War_Web_v163.zip'
+VERSION = (HERE/'VERSION').read_text(encoding='utf8').strip()
+assert VERSION.isdecimal()
+WEB = f'Great_Heroes_War_Web_v{VERSION}.zip'
 ANCHORS = {
     'app': 'function renderDeckBuilder(',
     'art': 'function buildFace(card,side,printing,art,crop)',
@@ -15,13 +17,14 @@ ANCHORS = {
 }
 
 def patch(parts):
+    subprocess.run(['node',HERE/'check-levels.cjs'],check=True)
     for feature in (oda,levels,collection,formation):
         feature.patch(parts)
     assert parts['app'].count('VS Wireless') == 1
     for k in ('html','app','data'):
         parts[k]=parts[k].replace('VS Wireless','VS Local').replace('Wireless Battle','Local Battle')
     assert parts['html'].count('</head>')==1
-    parts['html']=parts['html'].replace('</head>', '<style id="ghw163-ui">\n'+parts['css']+'\n</style>\n</head>')
+    parts['html']=parts['html'].replace('</head>', f'<style id="ghw{VERSION}-ui">\n'+parts['css']+'\n</style>\n</head>')
     bios=json.loads((HERE/'biographies.json').read_text(encoding='utf8'))
     assert len(bios)==663
     for name,record in bios.items():
@@ -45,7 +48,7 @@ def patch(parts):
         subprocess.run(['node','--input-type=module','--check'],input=parts[key].encode(),check=True)
 
 def build(root,make_zip=False):
-    tag='163-'+hashlib.sha256(b''.join(f.read_bytes() for f in sorted(HERE.iterdir()) if f.is_file())).hexdigest()[:12]
+    tag=VERSION+'-'+hashlib.sha256(b''.join(f.read_bytes() for f in sorted(HERE.iterdir()) if f.is_file())).hexdigest()[:12]
     paths={'html':root/'index.html'}
     base=re.search(rb'162-[a-f0-9]{12}',paths['html'].read_bytes())[0]
     if base not in (root/'service-worker.js').read_bytes(): raise ValueError('Wrong service worker')
