@@ -47,8 +47,8 @@ jobs:
           bow = (marker['version'] == '158' and marker['manifest_sha256'] ==
                  '2b00ee1cc756bec5a1547833dbca5164a2393544731d4f7d58cefaa888389637')
           if bow:
-              patch = b''.join(p.read_bytes() for folder in ('bow','matchlock','board','bossfx') for p in sorted(Path(folder).glob('*')) if p.is_file())
-              marker.update(version='162', source_version='158', patch_sha256=digest(patch))
+              patch = b''.join(p.read_bytes() for folder in ('bow','matchlock','board','bossfx','upgrade') for p in sorted(Path(folder).glob('*')) if p.is_file())
+              marker.update(version='163', source_version='158', patch_sha256=digest(patch))
           try:
               with urlopen(pages + 'pages-release.json' + query, timeout=30) as response:
                   current = json.load(response)
@@ -91,8 +91,9 @@ jobs:
               subprocess.run(['node', 'matchlock/check.mjs', 'site'], check=True)
               subprocess.run(['python','board/build.py','site'], check=True)
               subprocess.run(['node','board/check.mjs','site'], check=True)
-              subprocess.run(['python','bossfx/build.py','site','--zip'], check=True)
+              subprocess.run(['python','bossfx/build.py','site'], check=True)
               subprocess.run(['node','bossfx/check.mjs','site'], check=True)
+              subprocess.run(['python','upgrade/build.py','site','--zip'], check=True)
           (site / 'pages-release.json').write_text(json.dumps(marker))
           print('Verified release', marker['version'])
       - uses: actions/upload-pages-artifact@v3
